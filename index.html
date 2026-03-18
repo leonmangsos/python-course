@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python从0到1 — OpenMAIC课程</title>
+<style>
+  :root {
+    --primary: #4f46e5;
+    --quiz: #0891b2;
+    --interactive: #059669;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+  }
+  .hero {
+    background: linear-gradient(135deg, #4f46e5 0%, #0891b2 100%);
+    color: white;
+    padding: 48px 32px 40px;
+    text-align: center;
+  }
+  .hero h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 8px; }
+  .hero p { font-size: 1.05rem; opacity: 0.9; }
+  .hero .meta { margin-top: 16px; display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+  .hero .meta span { background: rgba(255,255,255,0.15); padding: 4px 14px; border-radius: 20px; font-size: 0.9rem; }
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 20px; }
+  .toc {
+    background: var(--card);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: 24px 28px;
+    margin-bottom: 32px;
+  }
+  .toc h2 { font-size: 1.1rem; color: var(--primary); margin-bottom: 14px; }
+  .toc ol { columns: 2; column-gap: 24px; padding-left: 20px; }
+  .toc li { margin-bottom: 6px; font-size: 0.92rem; break-inside: avoid; }
+  .toc a { color: var(--muted); text-decoration: none; }
+  .toc a:hover { color: var(--primary); }
+  .scene {
+    background: var(--card);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-bottom: 28px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .scene-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+    background: #f1f5f9;
+  }
+  .scene-num { font-size: 0.8rem; color: var(--muted); font-weight: 600; min-width: 36px; }
+  .scene-icon { font-size: 1.2rem; }
+  .scene-title { font-size: 1.05rem; font-weight: 700; flex: 1; }
+  .scene-type-badge { color: white; font-size: 0.75rem; padding: 2px 10px; border-radius: 12px; font-weight: 600; }
+  .scene-body { padding: 20px 24px; }
+  .speech-box {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+  }
+  .speech-title { font-size: 0.85rem; color: #0369a1; font-weight: 600; margin-bottom: 8px; }
+  .speech-box ul { padding-left: 18px; }
+  .speech-box li { margin-bottom: 5px; font-size: 0.95rem; color: #0c4a6e; }
+  .slide-note {
+    background: #fefce8;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.9rem;
+    color: #92400e;
+  }
+  .slide-note a { color: #b45309; }
+  .quiz-intro { font-size: 0.95rem; color: var(--muted); margin-bottom: 16px; }
+  .question {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    background: #fafafa;
+  }
+  .question-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .badge {
+    background: #e0f2fe; color: #0369a1;
+    padding: 2px 8px; border-radius: 4px; font-size: 0.78rem; font-weight: 600;
+  }
+  .points { color: var(--muted); font-size: 0.82rem; margin-left: auto; }
+  .question-text { font-size: 0.98rem; font-weight: 600; margin-bottom: 12px; white-space: pre-wrap; }
+  .options { margin-bottom: 12px; }
+  .option { padding: 6px 10px; margin-bottom: 4px; background: white; border-radius: 6px; border: 1px solid var(--border); font-size: 0.92rem; }
+  .answer-input { margin-top: 10px; }
+  .answer-input strong { font-size: 0.88rem; display: block; margin-bottom: 6px; color: var(--muted); }
+  .ans-input {
+    width: 160px; padding: 6px 10px; border: 1px solid var(--border);
+    border-radius: 6px; font-size: 0.9rem;
+  }
+  .ans-textarea {
+    width: 100%; padding: 8px 12px; border: 1px solid var(--border);
+    border-radius: 6px; font-size: 0.9rem; resize: vertical;
+    font-family: inherit;
+  }
+  .ans-input:focus, .ans-textarea:focus { outline: none; border-color: var(--primary); }
+  .analysis {
+    margin-top: 12px; background: #f0fdf4; border: 1px solid #bbf7d0;
+    border-radius: 8px; padding: 10px 14px; font-size: 0.88rem;
+  }
+  .analysis summary { cursor: pointer; color: #15803d; font-weight: 600; }
+  .analysis p { margin-top: 8px; color: #166534; white-space: pre-wrap; }
+  .interactive-embed { margin-bottom: 16px; }
+  footer {
+    text-align: center; padding: 32px 20px; color: var(--muted); font-size: 0.85rem;
+    border-top: 1px solid var(--border); margin-top: 32px;
+  }
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 1.5rem; }
+    .toc ol { columns: 1; }
+    .scene-header { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🐍 Python 从 0 到 1</h1>
+  <p>AI 互动课堂 · 零基础入门完整课程</p>
+  <div class="meta">
+    <span>🏫 OpenMAIC 生成</span>
+    <span>📚 18 个场景</span>
+    <span>📝 含测验 & 互动练习</span>
+    <span>🤖 硅基流动 Qwen2.5-7B</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="toc">
+    <h2>📋 课程目录</h2>
+    <ol><li><a href="#scene-1">📊 1. Python介绍与学习意义</a></li><li><a href="#scene-2">📝 2. Python入门测试</a></li><li><a href="#scene-3">📊 3. Python安装与环境搭建</a></li><li><a href="#scene-4">📝 4. Python安装测试</a></li><li><a href="#scene-5">📊 5. 变量与数据类型</a></li><li><a href="#scene-6">📝 6. 变量与数据类型测试</a></li><li><a href="#scene-7">📊 7. 控制流（if/else）</a></li><li><a href="#scene-8">📝 8. 条件判断测试</a></li><li><a href="#scene-9">📊 9. 控制流（循环语句）</a></li><li><a href="#scene-10">📝 10. 循环测验</a></li><li><a href="#scene-11">📊 11. 函数</a></li><li><a href="#scene-12">📝 12. 函数测验</a></li><li><a href="#scene-13">📊 13. 列表与字典</a></li><li><a href="#scene-14">📝 14. 列表与字典测试</a></li><li><a href="#scene-15">🎮 15. 列表与字典操作实战</a></li><li><a href="#scene-16">📝 16. 列表与字典实战测试</a></li><li><a href="#scene-17">📊 17. Python编程最终项目</a></li><li><a href="#scene-18">📝 18. 项目总结测试</a></li></ol>
+  </div>
+
+  
+<div class="scene" id="scene-1">
+  <div class="scene-header" style="border-left: 5px solid #4f46e5;">
+    <span class="scene-num">第1节</span>
+    <span class="scene-icon">📊</span>
+    <span class="scene-title">Python介绍与学习意义</span>
+    <span class="scene-type-badge" style="background:#4f46e5;">slide</span>
+  </div>
+  <div class="scene-body">
+<div class="speech-box"><div class="speech-title">🔊 AI讲师旁白</div><ul><li>首先，让我们来了解一下什么是Python。</li><li>这是一种高级编程语言，易于学习且功能强大。</li><li>为什么要学习Python呢？接下来我们将探讨这个问题。</li></ul></div><div class="slide-note">📌 本页为交互式幻灯片，包含聚光灯讲解效果，完整体验请在 <a href="http://localhost:3000/classroom/9ZdS65dD2W" target="_blank">OpenMAIC平台</a> 上查看。</div></div></div>
+<div class="scene" id="scene-2">
+  <div class="scene-header" style="border-left: 5px solid #0891b2;">
+    <span class="scene-num">第2节</span>
+    <span class="scene-icon">📝</span>
+    <span class="scene-title">Python入门测试</span>
+    <span class="scene-type-badge" style="background:#0891b2;">quiz</span>
+  </div>
+  <div class="scene-body">
+<div class="quiz-intro">💡 完成以下题目检验你的理解：</div><div class="question"><div class="question-header">Q1 <span class="badge">single</span> <span class="points">10分</span></div><div class="question-text">Python是一种什么类型的编程语言？</div><div class="options"><div class="option">• {&#x27;value&#x27;: &#x27;A&#x27;, &#x27;label&#x27;: &#x27;面向对象编程语言&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;B&#x27;, &#x27;label&#x27;: &#x27;命令行编程语言&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;C&#x27;, &#x27;label&#x27;: &#x27;脚本编程语言&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;D&#x27;, &#x27;label&#x27;: &#x27;所有上述&#x27;}</div></div><div class="answer-input"><strong>你的答案：</strong><input type="text" placeholder="输入选项字母，如 A 或 AB" class="ans-input"></div><details class="analysis"><summary>📖 解析（点击展开）</summary><p>Python是一种面向对象的高级编程语言，支持多种编程范式，包括面向对象编程。</p></details></div><div class="question"><div class="question-header">Q2 <span class="badge">short_answer</span> <span class="points">20分</span></div><div class="question-text">为什么学习Python？请简要说明至少两点理由。</div><div class="answer-input"><strong>你的答案：</strong><textarea placeholder="输入你的答案..." rows="4" class="ans-textarea"></textarea></div><details class="analysis"><summary>📖 解析（点击展开）</summary><p>参考答案：1. Python是一种易学且功能强大的语言，适合快速原型开发。2. Python拥有庞大的库生态系统，可以应用于多种领域，如数据分析、人工智能和Web开发。</p></details></div><div class="speech-box"><div class="speech-title">🔊 AI讲师旁白</div><ul><li>Let&#x27;s test your understanding of Python. First question: What type of programming language is Python?</li><li>Take your time to read each question carefully.</li><li>The next question is a short answer: Why should we learn Python? Please provide at least two reasons.</li><li>Now let&#x27;s move on to the first question. Remember, we just covered the fundamental concepts of Python, so think back to what we discussed.</li></ul></div></div></div>
+<div class="scene" id="scene-3">
+  <div class="scene-header" style="border-left: 5px solid #4f46e5;">
+    <span class="scene-num">第3节</span>
+    <span class="scene-icon">📊</span>
+    <span class="scene-title">Python安装与环境搭建</span>
+    <span class="scene-type-badge" style="background:#4f46e5;">slide</span>
+  </div>
+  <div class="scene-body">
+<div class="speech-box"><div class="speech-title">🔊 AI讲师旁白</div><ul><li>首先，我们来看一下如何安装Python。</li><li>接下来，我将展示具体的安装步骤。首先，访问Python官方网站，网址是......</li></ul></div><div class="slide-note">📌 本页为交互式幻灯片，包含聚光灯讲解效果，完整体验请在 <a href="http://localhost:3000/classroom/9ZdS65dD2W" target="_blank">OpenMAIC平台</a> 上查看。</div></div></div>
+<div class="scene" id="scene-4">
+  <div class="scene-header" style="border-left: 5px solid #0891b2;">
+    <span class="scene-num">第4节</span>
+    <span class="scene-icon">📝</span>
+    <span class="scene-title">Python安装测试</span>
+    <span class="scene-type-badge" style="background:#0891b2;">quiz</span>
+  </div>
+  <div class="scene-body">
+<div class="quiz-intro">💡 完成以下题目检验你的理解：</div><div class="question"><div class="question-header">Q1 <span class="badge">single</span> <span class="points">10分</span></div><div class="question-text">安装Python需要访问哪个官方网站?</div><div class="options"><div class="option">• {&#x27;value&#x27;: &#x27;A&#x27;, &#x27;label&#x27;: &#x27;https://www.python.org&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;B&#x27;, &#x27;label&#x27;: &#x27;https://python.org/download&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;C&#x27;, &#x27;label&#x27;: &#x27;https://www.python-cn.org&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;D&#x27;, &#x27;label&#x27;: &quot;https://sourceforge.net/projects/python/&#x27;&quot;}</div></div><div class="answer-input"><strong>你的答案：</strong><input type="text" placeholder="输入选项字母，如 A 或 AB" class="ans-input"></div><details class="analysis"><summary>📖 解析（点击展开）</summary><p>正确的官网地址是 https://www.python.org，其他网站虽然是相关的，但不是直接用于下载Python的官方入口。</p></details></div><div class="speech-box"><div class="speech-title">🔊 AI讲师旁白</div><ul><li>Let&#x27;s test your understanding of how to install Python. Remember, we just covered the steps and methods for setting up the environment.</li><li>Take your time to read the question carefully. Which official website should you visit to install Python?</li><li>Once you&#x27;ve answered, we&#x27;ll discuss any common mistakes and key points related to the installation process.</li></ul></div></div></div>
+<div class="scene" id="scene-5">
+  <div class="scene-header" style="border-left: 5px solid #4f46e5;">
+    <span class="scene-num">第5节</span>
+    <span class="scene-icon">📊</span>
+    <span class="scene-title">变量与数据类型</span>
+    <span class="scene-type-badge" style="background:#4f46e5;">slide</span>
+  </div>
+  <div class="scene-body">
+<div class="speech-box"><div class="speech-title">🔊 AI讲师旁白</div><ul><li>今天我们要讨论的是变量与数据类型，这是编程中非常基础但又非常重要的概念。首先，我们来了解一下变量是什么。</li><li>如屏幕上所示，变量是一个用来存储数据的标识符，而常用的数据类型有几种？</li><li>变量可以存储不同类型的数据，接下来我会介绍几种常用的Python数据类型。</li><li>现在观察这个列表，我们可以看到变量主要用于存储不同类型的数据，例如整数、浮点数、字符串等。</li></ul></div><div class="slide-note">📌 本页为交互式幻灯片，包含聚光灯讲解效果，完整体验请在 <a href="http://localhost:3000/classroom/9ZdS65dD2W" target="_blank">OpenMAIC平台</a> 上查看。</div></div></div>
+<div class="scene" id="scene-6">
+  <div class="scene-header" style="border-left: 5px solid #0891b2;">
+    <span class="scene-num">第6节</span>
+    <span class="scene-icon">📝</span>
+    <span class="scene-title">变量与数据类型测试</span>
+    <span class="scene-type-badge" style="background:#0891b2;">quiz</span>
+  </div>
+  <div class="scene-body">
+<div class="quiz-intro">💡 完成以下题目检验你的理解：</div><div class="question"><div class="question-header">Q1 <span class="badge">single</span> <span class="points">5分</span></div><div class="question-text">以下哪个是变量的正确声明？</div><div class="options"><div class="option">• {&#x27;value&#x27;: &#x27;A&#x27;, &#x27;label&#x27;: &#x27;int num = 0;&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;B&#x27;, &#x27;label&#x27;: &#x27;num integer = 10;&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;C&#x27;, &#x27;label&#x27;: &#x27;declare num as integer = 5;&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;D&#x27;, &#x27;label&#x27;: &#x27;var num integer = 20;&#x27;}</div></div><div class="answer-input"><strong>你的答案：</strong><input type="text" placeholder="输入选项字母，如 A 或 AB" class="ans-input"></div><details class="analysis"><summary>📖 解析（点击展开）</summary><p>正确的变量声明是 `int num = 0;`。选项 B 和 C 的语法错误，选项 D 的变量类型未正确表示。</p></details></div><div class="question"><div class="question-header">Q2 <span class="badge">short_answer</span> <span class="points">15分</span></div><div class="question-text">列出三种不同的数据类型。</div><div class="answer-input"><strong>你的答案：</strong><textarea placeholder="输入你的答案..." rows="4" class="ans-textarea"></textarea></div><details class="analysis"><summary>📖 解析（点击展开）</summary><p>正确答案应为三个不同的数据类型，如：1. 整数；2. 浮点数；3. 布尔值。</p></details></div><div class="speech-box"><div class="speech-title">🔊 AI讲师旁白</div><ul><li>Let&#x27;s test your understanding of variables and data types.</li><li>We&#x27;ll start with question one.</li><li>Which of the following is the correct declaration of a variable?</li><li>Now take your time to select the correct option.</li><li>For the second question, list three different data types.</li></ul></div></div></div>
+<div class="scene" id="scene-7">
+  <div class="scene-header" style="border-left: 5px solid #4f46e5;">
+    <span class="scene-num">第7节</span>
+    <span class="scene-icon">📊</span>
+    <span class="scene-title">控制流（if/else）</span>
+    <span class="scene-type-badge" style="background:#4f46e5;">slide</span>
+  </div>
+  <div class="scene-body">
+<div class="speech-box"><div class="speech-title">🔊 AI讲师旁白</div><ul><li>今天我们要学习的一个重要概念是控制流中的 if/else 语句。</li><li>if 语句用于根据条件来决定执行哪段代码。</li><li>而 else 语句则与 if 语句结合使用，提供一个默认的执行分支。</li><li>通过这两个语句，我们可以灵活地设计程序，根据不同的条件执行相应的代码。</li></ul></div><div class="slide-note">📌 本页为交互式幻灯片，包含聚光灯讲解效果，完整体验请在 <a href="http://localhost:3000/classroom/9ZdS65dD2W" target="_blank">OpenMAIC平台</a> 上查看。</div></div></div>
+<div class="scene" id="scene-8">
+  <div class="scene-header" style="border-left: 5px solid #0891b2;">
+    <span class="scene-num">第8节</span>
+    <span class="scene-icon">📝</span>
+    <span class="scene-title">条件判断测试</span>
+    <span class="scene-type-badge" style="background:#0891b2;">quiz</span>
+  </div>
+  <div class="scene-body">
+<div class="quiz-intro">💡 完成以下题目检验你的理解：</div><div class="question"><div class="question-header">Q1 <span class="badge">single</span> <span class="points">10分</span></div><div class="question-text">如果变量x的值为10，下列if语句执行后，变量y的最终值是什么？
+if (x &gt; 5) {
+  y = x + 2;
+} else {
+  y = x - 3;
+}</div><div class="options"><div class="option">• {&#x27;value&#x27;: &#x27;A&#x27;, &#x27;label&#x27;: &#x27;7&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;B&#x27;, &#x27;label&#x27;: &#x27;12&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;C&#x27;, &#x27;label&#x27;: &#x27;13&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;D&#x27;, &#x27;label&#x27;: &#x27;17&#x27;}</div></div><div class="answer-input"><strong>你的答案：</strong><input type="text" placeholder="输入选项字母，如 A 或 AB" class="ans-input"></div><details class="analysis"><summary>📖 解析（点击展开）</summary><p>因为x &gt; 5的条件为真，所以执行y = x + 2，即y = 10 + 2 = 12。</p></details></div><div class="question"><div class="question-header">Q2 <span class="badge">short_answer</span> <span class="points">20分</span></div><div class="question-text">什么是if语句，至少包含三个主要组成部分。</div><div class="answer-input"><strong>你的答案：</strong><textarea placeholder="输入你的答案..." rows="4" class="ans-textarea"></textarea></div><details class="analysis"><summary>📖 解析（点击展开）</summary><p>if语句由条件表达式、执行语句和可选的else部分组成。例如：if (condition) { statement1; } else { statement2; }。</p></details></div><div class="speech-box"><div class="speech-title">🔊 AI讲师旁白</div><ul><li>Let&#x27;s test your understanding of how if/else statements work. If x equals 10, what will be the final value of y after this statement is executed?</li><li>Now, let&#x27;s consider the next question. What are if statements, and what are their key components?</li></ul></div></div></div>
+<div class="scene" id="scene-9">
+  <div class="scene-header" style="border-left: 5px solid #4f46e5;">
+    <span class="scene-num">第9节</span>
+    <span class="scene-icon">📊</span>
+    <span class="scene-title">控制流（循环语句）</span>
+    <span class="scene-type-badge" style="background:#4f46e5;">slide</span>
+  </div>
+  <div class="scene-body">
+<div class="speech-box"><div class="speech-title">🔊 AI讲师旁白</div><ul><li>今天我们要学习控制流中的循环语句。首先，让我们来看看循环语句的作用。</li><li>循环语句的作用在于可以多次执行相同的代码块，实现自动化和效率的提升。接下来，我们将讨论 For 循环和 While 循环的区别。</li></ul></div><div class="slide-note">📌 本页为交互式幻灯片，包含聚光灯讲解效果，完整体验请在 <a href="http://localhost:3000/classroom/9ZdS65dD2W" target="_blank">OpenMAIC平台</a> 上查看。</div></div></div>
+<div class="scene" id="scene-10">
+  <div class="scene-header" style="border-left: 5px solid #0891b2;">
+    <span class="scene-num">第10节</span>
+    <span class="scene-icon">📝</span>
+    <span class="scene-title">循环测验</span>
+    <span class="scene-type-badge" style="background:#0891b2;">quiz</span>
+  </div>
+  <div class="scene-body">
+<div class="quiz-intro">💡 完成以下题目检验你的理解：</div><div class="question"><div class="question-header">Q1 <span class="badge">single</span> <span class="points">10分</span></div><div class="question-text">选择正确的循环语句用于输出1到10的数字：</div><div class="options"><div class="option">• {&#x27;value&#x27;: &#x27;A&#x27;, &#x27;label&#x27;: &#x27;for i in range(1,11): print(i)&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;B&#x27;, &#x27;label&#x27;: &#x27;for i in range(10): print(i+1)&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;C&#x27;, &#x27;label&#x27;: &#x27;for i in range(1,10): print(i)&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;D&#x27;, &#x27;label&#x27;: &#x27;for i in range(11): print(i)&#x27;}</div></div><div class="answer-input"><strong>你的答案：</strong><input type="text" placeholder="输入选项字母，如 A 或 AB" class="ans-input"></div><details class="analysis"><summary>📖 解析（点击展开）</summary><p>选项A正确地使用了range(1,11)来打印1到10的数字。选项B将范围设置为10，导致范围只包含0到9。选项C范围设置为1到10，但打印结果从1开始并不是从0开始。选项D范围从0开始到10，打印结果也会包含0和多余的数字10。</p></details></div><div class="question"><div class="question-header">Q2 <span class="badge">short_answer</span> <span class="points">20分</span></div><div class="question-text">使用循环语句计算1到10之间所有偶数的和。输出您的代码和运行结果。</div><div class="answer-input"><strong>你的答案：</strong><textarea placeholder="输入你的答案..." rows="4" class="ans-textarea"></textarea></div><details class="analysis"><summary>📖 解析（点击展开）</summary><p>参考答案：
+```python
+sum = 0
+for i in range(2,11,2):
+    sum += i
+print(sum)
+```
+运行结果应为30。正确使用了for循环，以2为起始值，步长为2，准确计算了所有偶数的和，并且代码清晰</p></details></div><div class="speech-box"><div class="speech-title">🔊 AI讲师旁白</div><ul><li>Let&#x27;s test your understanding of loop statements. We&#x27;ll start with a multiple-choice question.</li><li>For the first question, choose the correct loop statement to output numbers from 1 to 10.</li><li>Now, take your time to read the options carefully.</li><li>Once you&#x27;ve answered, let&#x27;s move on to the next question.</li><li>In this question, you need to write a loop statement to calculate the sum of all even numbers between 1 and 10. Please provide your code and the resulting output.</li><li>Take your time to write the code and make sure your logic is correct.</li></ul></div></div></div>
+<div class="scene" id="scene-11">
+  <div class="scene-header" style="border-left: 5px solid #4f46e5;">
+    <span class="scene-num">第11节</span>
+    <span class="scene-icon">📊</span>
+    <span class="scene-title">函数</span>
+    <span class="scene-type-badge" style="background:#4f46e5;">slide</span>
+  </div>
+  <div class="scene-body">
+<div class="speech-box"><div class="speech-title">🔊 AI讲师旁白</div><ul><li>今天我们要讨论的是函数的概念以及如何定义和调用函数。</li><li>首先，我们来看一下什么是函数。函数是一段具有特定功能的代码块，它可以接收输入参数并返回一个结果。</li><li>接下来，我们学习如何定义一个函数。定义函数的一般格式如下：</li><li>定义函数不仅要包含函数名称和参数，还需要定义函数的返回值类型。</li><li>最后，我们来了解一下如何调用函数。通过在代码中调用函数名称即可执行函数中的代码。</li></ul></div><div class="slide-note">📌 本页为交互式幻灯片，包含聚光灯讲解效果，完整体验请在 <a href="http://localhost:3000/classroom/9ZdS65dD2W" target="_blank">OpenMAIC平台</a> 上查看。</div></div></div>
+<div class="scene" id="scene-12">
+  <div class="scene-header" style="border-left: 5px solid #0891b2;">
+    <span class="scene-num">第12节</span>
+    <span class="scene-icon">📝</span>
+    <span class="scene-title">函数测验</span>
+    <span class="scene-type-badge" style="background:#0891b2;">quiz</span>
+  </div>
+  <div class="scene-body">
+<div class="quiz-intro">💡 完成以下题目检验你的理解：</div><div class="question"><div class="question-header">Q1 <span class="badge">multiple</span> <span class="points">10分</span></div><div class="question-text">函数的定义和调用是编程中的重要部分。下面哪个代码片段正确地定义了一个函数并调用了它？</div><div class="options"><div class="option">• {&#x27;value&#x27;: &#x27;A&#x27;, &#x27;label&#x27;: &#x27;def helloWorld(): print(&quot;Hello, World!&quot;) helloWorld()&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;B&#x27;, &#x27;label&#x27;: &#x27;helloWorld() def helloWorld(): print(&quot;Hello, World!&quot;)&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;C&#x27;, &#x27;label&#x27;: &#x27;def helloWorld() print(&quot;Hello, World!&quot;) helloWorld()&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;D&#x27;, &#x27;label&#x27;: &#x27;def helloWorld print(&quot;Hello, World!&quot;) helloWorld()&#x27;}</div></div><div class="answer-input"><strong>你的答案：</strong><input type="text" placeholder="输入选项字母，如 A 或 AB" class="ans-input"></div><details class="analysis"><summary>📖 解析（点击展开）</summary><p>选项A正确地定义了一个名为helloWorld的函数，并在其后面调用了它。其他的选项在语法上是错误的。</p></details></div><div class="question"><div class="question-header">Q2 <span class="badge">short_answer</span> <span class="points">20分</span></div><div class="question-text">给定函数定义def add(a, b): return a + b，如何调用这个函数以得到结果8？请写出完整的调用语句。</div><div class="answer-input"><strong>你的答案：</strong><textarea placeholder="输入你的答案..." rows="4" class="ans-textarea"></textarea></div><details class="analysis"><summary>📖 解析（点击展开）</summary><p>参考答案为add(3, 5)，该调用会返回8。学生需要提供正确的参数来满足条件。</p></details></div><div class="speech-box"><div class="speech-title">🔊 AI讲师旁白</div><ul><li>Let&#x27;s test your understanding of function definitions and calls. Functions are essential in programming, and we&#x27;ll see how well you can apply what you&#x27;ve learned.</li><li>For the first question, we need to identify the correct code snippet that both defines a function and calls it. Take your time to examine each option carefully.</li><li>Now, let&#x27;s move on to the second question. We have a function definition: def add(a, b): return a + b. How would you call this function to get the result of 8? Write the complete call statement below.</li></ul></div></div></div>
+<div class="scene" id="scene-13">
+  <div class="scene-header" style="border-left: 5px solid #4f46e5;">
+    <span class="scene-num">第13节</span>
+    <span class="scene-icon">📊</span>
+    <span class="scene-title">列表与字典</span>
+    <span class="scene-type-badge" style="background:#4f46e5;">slide</span>
+  </div>
+  <div class="scene-body">
+<div class="speech-box"><div class="speech-title">🔊 AI讲师旁白</div><ul><li>首先，我们来看一下列表与字典的区别。</li><li>列表和字典的主要区别在于，列表是一种有序的数据结构，而字典是一种无序的键值对数据结构。</li><li>接下来，我们看一下列表的操作方法。</li><li>列表的操作方法包括添加元素、删除元素、修改元素以及获取某个位置的元素等。</li></ul></div><div class="slide-note">📌 本页为交互式幻灯片，包含聚光灯讲解效果，完整体验请在 <a href="http://localhost:3000/classroom/9ZdS65dD2W" target="_blank">OpenMAIC平台</a> 上查看。</div></div></div>
+<div class="scene" id="scene-14">
+  <div class="scene-header" style="border-left: 5px solid #0891b2;">
+    <span class="scene-num">第14节</span>
+    <span class="scene-icon">📝</span>
+    <span class="scene-title">列表与字典测试</span>
+    <span class="scene-type-badge" style="background:#0891b2;">quiz</span>
+  </div>
+  <div class="scene-body">
+<div class="quiz-intro">💡 完成以下题目检验你的理解：</div><div class="question"><div class="question-header">Q1 <span class="badge">multiple</span> <span class="points">10分</span></div><div class="question-text">下列哪一项不是Python列表的常用操作？</div><div class="options"><div class="option">• {&#x27;value&#x27;: &#x27;A&#x27;, &#x27;label&#x27;: &#x27;追加元素到列表末尾&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;B&#x27;, &#x27;label&#x27;: &#x27;修改列表中的元素&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;C&#x27;, &#x27;label&#x27;: &#x27;删除列表中的元素&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;D&#x27;, &#x27;label&#x27;: &#x27;将列表转换为字符串&#x27;}</div></div><div class="answer-input"><strong>你的答案：</strong><input type="text" placeholder="输入选项字母，如 A 或 AB" class="ans-input"></div><details class="analysis"><summary>📖 解析（点击展开）</summary><p>列表常用操作包括追加、修改和删除元素，而将其转换为字符串是一个字符串相关的方法，不是列表方法.</p></details></div><div class="question"><div class="question-header">Q2 <span class="badge">short_answer</span> <span class="points">20分</span></div><div class="question-text">请给出一个字典示例，包含至少3个键值对，并说明此字典的意义。</div><div class="answer-input"><strong>你的答案：</strong><textarea placeholder="输入你的答案..." rows="4" class="ans-textarea"></textarea></div><details class="analysis"><summary>📖 解析（点击展开）</summary><p>参考答案：例如，dict1 = {&#x27;name&#x27;: &#x27;Alice&#x27;, &#x27;age&#x27;: 25, &#x27;job&#x27;: &#x27;teacher&#x27;}，表示Alice的姓名、年龄和职业信息.</p></details></div><div class="speech-box"><div class="speech-title">🔊 AI讲师旁白</div><ul><li>Let&#x27;s test your understanding of the common operations on Python lists and the characteristics and usage of dictionaries.</li><li>For question one, you will need to identify which option is not a common operation on Python lists. Pay close attention to the options provided.</li><li>Now let&#x27;s move to question two. You need to provide an example of a dictionary with at least three key-value pairs and explain its significance.</li></ul></div></div></div>
+<div class="scene" id="scene-15">
+  <div class="scene-header" style="border-left: 5px solid #059669;">
+    <span class="scene-num">第15节</span>
+    <span class="scene-icon">🎮</span>
+    <span class="scene-title">列表与字典操作实战</span>
+    <span class="scene-type-badge" style="background:#059669;">interactive</span>
+  </div>
+  <div class="scene-body">
+<div class="interactive-embed"><iframe srcdoc="<!DOCTYPE html>
+<html lang=&quot;zh-CN&quot;>
+<head>
+    <meta charset=&quot;UTF-8&quot;>
+    <meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;>
+    <title>列表与字典操作</title>
+    <script src=&quot;https://cdn.tailwindcss.com&quot;></script>
+    <style>
+        body {
+            font-family: 'sans-serif';
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 400px;
+        }
+        .controls {
+            margin-bottom: 20px;
+        }
+        .controls label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        .controls input, .controls select {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+        }
+        .result {
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 4px;
+            overflow: auto;
+            max-height: 300px;
+        }
+    </style>
+
+<link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css&quot;>
+<script src=&quot;https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js&quot;></script>
+<script src=&quot;https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js&quot;></script>
+<script>
+document.addEventListener(&quot;DOMContentLoaded&quot;, function() {
+    const katexOptions = {
+        delimiters: [
+            {left: '\\[', right: '\\]', display: true},
+            {left: '\\(', right: '\\)', display: false},
+            {left: '$$', right: '$$', display: true},
+            {left: '$', right: '$', display: false}
+        ],
+        throwOnError: false,
+        strict: false,
+        trust: true
+    };
+
+    let renderTimeout;
+    function safeRender() {
+        if (renderTimeout) clearTimeout(renderTimeout);
+        renderTimeout = setTimeout(() => {
+            renderMathInElement(document.body, katexOptions);
+        }, 100);
+    }
+
+    renderMathInElement(document.body, katexOptions);
+
+    const observer = new MutationObserver((mutations) => {
+        let shouldRender = false;
+        mutations.forEach((mutation) => {
+            if (mutation.target &&
+                mutation.target.className &&
+                typeof mutation.target.className === 'string' &&
+                mutation.target.className.includes('katex')) {
+                return;
+            }
+            shouldRender = true;
+        });
+
+        if (shouldRender) {
+            safeRender();
+        }
+    });
+
+    observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        characterData: true
+    });
+
+    setInterval(() => {
+        const text = document.body.innerText;
+        if (text.includes('\\(') || text.includes('$$')) {
+            safeRender();
+        }
+    }, 2000);
+});
+</script>
+</head>
+<body>
+    <div class=&quot;container&quot;>
+        <h1>列表与字典操作</h1>
+        <div class=&quot;controls&quot;>
+            <label for=&quot;operation&quot;>操作类型:</label>
+            <select id=&quot;operation&quot;>
+                <option value=&quot;list&quot;>列表操作</option>
+                <option value=&quot;dict&quot;>字典操作</option>
+            </select>
+            <div id=&quot;listControls&quot; style=&quot;display: none;&quot;>
+                <label for=&quot;listAction&quot;>动作:</label>
+                <select id=&quot;listAction&quot;>
+                    <option value=&quot;add&quot;>增加元素</option>
+                    <option value=&quot;remove&quot;>删除元素</option>
+                    <option value=&quot;update&quot;>修改元素</option>
+                    <option value=&quot;get&quot;>获取元素</option>
+                </select>
+                <label for=&quot;index&quot;>索引:</label>
+                <input type=&quot;number&quot; id=&quot;index&quot; min=&quot;0&quot;>
+                <label for=&quot;value&quot;>值:</label>
+                <input type=&quot;text&quot; id=&quot;value&quot;>
+            </div>
+            <div id=&quot;dictControls&quot; style=&quot;display: none;&quot;>
+                <label for=&quot;dictAction&quot;>动作:</label>
+                <select id=&quot;dictAction&quot;>
+                    <option value=&quot;add&quot;>增加键值对</option>
+                    <option value=&quot;remove&quot;>删除键值对</option>
+                    <option value=&quot;update&quot;>修改键值对</option>
+                    <option value=&quot;get&quot;>获取键值对</option>
+                </select>
+                <label for=&quot;key&quot;>键:</label>
+                <input type=&quot;text&quot; id=&quot;key&quot;>
+                <label for=&quot;value&quot;>值:</label>
+                <input type=&quot;text&quot; id=&quot;value&quot;>
+            </div>
+            <button id=&quot;execute&quot;>执行</button>
+        </div>
+        <div class=&quot;result&quot; id=&quot;result&quot;>
+            操作结果将显示在这里...
+        </div>
+    </div>
+
+    <script>
+        const list = [];
+        const dict = {};
+        const resultDiv = document.getElementById('result');
+
+        function executeOperation() {
+            const op = document.getElementById('operation').value;
+            let controls;
+
+            if (op === 'list') {
+                controls = document.getElementById('listControls');
+                if (controls.style.display === 'none') {
+                    controls.style.display = 'block';
+                }
+            } else if (op === 'dict') {
+                controls = document.getElementById('dictControls');
+                if (controls.style.display === 'none') {
+                    controls.style.display = 'block';
+                }
+            } else {
+                controls.style.display = 'none';
+            }
+
+            const action = document.getElementById('listAction').value || document.getElementById('dictAction').value;
+            const index = document.getElementById('index').value || null;
+            const value = document.getElementById('value').value;
+            const key = document.getElementById('key').value || null;
+
+            if (op === 'list' && (action === 'update' || action === 'get')) {
+                if (index === null || index < 0) {
+                    alert('请输入有效的索引');
+                    return;
+                }
+            } else if (op === 'dict' && (action === 'update' || action === 'get')) {
+                if (key === null || key === '') {
+                    alert('请输入有效的键');
+                    return;
+                }
+            }
+
+            const result = `执行操作: ${op} -> 动作: ${action} `;
+            switch (action) {
+                case 'add':
+                    if (op === 'list') {
+                        list.push(value);
+                        result += `添加元素: ${value}`;
+                    } else if (op === 'dict') {
+                        dict[key] = value;
+                        result += `添加键值对: ${key} -> ${value}`;
+                    }
+                    break;
+                case 'remove':
+                    if (op === 'list') {
+                        list.splice(index, 1);
+                        result += `移除索引: ${index}`;
+                    } else if (op === 'dict') {
+                        delete dict[key];
+                        result += `删除键: ${key}`;
+                    }
+                    break;
+                case 'update':
+                    if (op === 'list') {
+                        list[index] = value;
+                        result += `更新索引: ${index} -> ${value}`;
+                    } else if (op === 'dict') {
+                        dict[key] = value;
+                        result += `更新键: ${key} -> ${value}`;
+                    }
+                    break;
+                case 'get':
+                    if (op === 'list') {
+                        result += `获取索引: ${index} -> ${list[index]}`;
+                    } else if (op === 'dict') {
+                        result += `获取键: ${key} -> ${dict[key]}`;
+                    }
+                    break;
+            }
+
+            resultDiv.innerHTML = result;
+        }
+
+        document.getElementById('execute').addEventListener('click', executeOperation);
+    </script>
+</body>
+</html>" width="100%" height="520" frameborder="0" style="border-radius:8px;border:1px solid #e2e8f0;"></iframe></div><div class="speech-box"><div class="speech-title">🔊 AI讲师旁白</div><ul><li>现在让我们通过这个互动实践来熟悉列表和字典的操作。</li><li>首先，我们来选择要进行的操作类型，比如修改列表中的元素。</li><li>您可以输入要修改的索引和新的值，看看会发生什么变化。</li><li>现在，尝试添加一个新的字典条目，并观察它的表现。</li><li>通过这些实践，您可以更深入地理解列表和字典的用法。</li></ul></div></div></div>
+<div class="scene" id="scene-16">
+  <div class="scene-header" style="border-left: 5px solid #0891b2;">
+    <span class="scene-num">第16节</span>
+    <span class="scene-icon">📝</span>
+    <span class="scene-title">列表与字典实战测试</span>
+    <span class="scene-type-badge" style="background:#0891b2;">quiz</span>
+  </div>
+  <div class="scene-body">
+<div class="quiz-intro">💡 完成以下题目检验你的理解：</div><div class="question"><div class="question-header">Q1 <span class="badge">multiple</span> <span class="points">10分</span></div><div class="question-text">给定一个列表 `my_list = [1, 2, 3, 4, 5]`，使用列表推导式生成一个新的列表，其中包含 my_list 中所有偶数的平方。</div><div class="options"><div class="option">• {&#x27;value&#x27;: &#x27;A&#x27;, &#x27;label&#x27;: &#x27;[4, 16]&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;B&#x27;, &#x27;label&#x27;: &#x27;[1, 4, 9, 16, 25]&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;C&#x27;, &#x27;label&#x27;: &#x27;[4, 16, 36]&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;D&#x27;, &#x27;label&#x27;: &#x27;[2, 4, 6, 8, 10]&#x27;}</div></div><div class="answer-input"><strong>你的答案：</strong><input type="text" placeholder="输入选项字母，如 A 或 AB" class="ans-input"></div><details class="analysis"><summary>📖 解析（点击展开）</summary><p>正确的答案是 [4, 16]，因为 my_list 中的偶数是 2 和 4，它们的平方分别是 4 和 16。其他选项错误的原因是它们包含了奇数的平方或错误的偶数平方值。</p></details></div><div class="question"><div class="question-header">Q2 <span class="badge">short_answer</span> <span class="points">20分</span></div><div class="question-text">编写一个字典，其中包含如下元素：键 &#x27;a&#x27; 对应值 1，键 &#x27;b&#x27; 对应值 2，键 &#x27;c&#x27; 对应值 3。</div><div class="answer-input"><strong>你的答案：</strong><textarea placeholder="输入你的答案..." rows="4" class="ans-textarea"></textarea></div><details class="analysis"><summary>📖 解析（点击展开）</summary><p>参考答案：{&#x27;a&#x27;: 1, &#x27;b&#x27;: 2, &#x27;c&#x27;: 3}。一个好的答案应该包含所有正确的键值对，并且数据类型准确无误。</p></details></div><div class="speech-box"><div class="speech-title">🔊 AI讲师旁白</div><ul><li>Let&#x27;s test your understanding of working with lists and dictionaries. We&#x27;ll start with the first question.</li><li>Given the list `my_list = [1, 2, 3, 4, 5]`, create a new list using list comprehension that contains the squares of all the even numbers from the original list. Think carefully and write down your answer.</li><li>Now, let&#x27;s move on to the second question. Create a dictionary with the keys &#x27;a&#x27;, &#x27;b&#x27;, and &#x27;c&#x27; and their corresponding values 1, 2, and 3 respectively. Make sure you understand the syntax for creating a dictionary.</li></ul></div></div></div>
+<div class="scene" id="scene-17">
+  <div class="scene-header" style="border-left: 5px solid #4f46e5;">
+    <span class="scene-num">第17节</span>
+    <span class="scene-icon">📊</span>
+    <span class="scene-title">Python编程最终项目</span>
+    <span class="scene-type-badge" style="background:#4f46e5;">slide</span>
+  </div>
+  <div class="scene-body">
+<div class="speech-box"><div class="speech-title">🔊 AI讲师旁白</div><ul><li>同学们，今天我们开始一个Python编程最终项目。</li><li>首先，让我们讨论一下项目的选题和个人步骤安排。</li><li>接下来，我们将要选择一个项目。</li><li>我们先讨论一下项目的选题。</li><li>然后，我们将看一下项目的实施步骤。</li></ul></div><div class="slide-note">📌 本页为交互式幻灯片，包含聚光灯讲解效果，完整体验请在 <a href="http://localhost:3000/classroom/9ZdS65dD2W" target="_blank">OpenMAIC平台</a> 上查看。</div></div></div>
+<div class="scene" id="scene-18">
+  <div class="scene-header" style="border-left: 5px solid #0891b2;">
+    <span class="scene-num">第18节</span>
+    <span class="scene-icon">📝</span>
+    <span class="scene-title">项目总结测试</span>
+    <span class="scene-type-badge" style="background:#0891b2;">quiz</span>
+  </div>
+  <div class="scene-body">
+<div class="quiz-intro">💡 完成以下题目检验你的理解：</div><div class="question"><div class="question-header">Q1 <span class="badge">multiple</span> <span class="points">15分</span></div><div class="question-text">在项目的规划阶段，下列哪两个选项对于项目的成功实施至关重要？</div><div class="options"><div class="option">• {&#x27;value&#x27;: &#x27;A&#x27;, &#x27;label&#x27;: &#x27;详细的项目计划和时间表&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;B&#x27;, &#x27;label&#x27;: &#x27;灵活的预算分配&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;C&#x27;, &#x27;label&#x27;: &#x27;稳定的项目团队&#x27;}</div><div class="option">• {&#x27;value&#x27;: &#x27;D&#x27;, &#x27;label&#x27;: &#x27;定期的项目审查会议&#x27;}</div></div><div class="answer-input"><strong>你的答案：</strong><input type="text" placeholder="输入选项字母，如 A 或 AB" class="ans-input"></div><details class="analysis"><summary>📖 解析（点击展开）</summary><p>详细项目计划和时间表有助于确保项目按期完成，定期的项目审查会议可以及时发现并解决问题，确保项目顺利实施。灵活的预算分配和稳定的项目团队虽然重要，但不是本题的正确答案。</p></details></div><div class="question"><div class="question-header">Q2 <span class="badge">short_answer</span> <span class="points">20分</span></div><div class="question-text">请简要描述项目总结中应包含的主要内容。</div><div class="answer-input"><strong>你的答案：</strong><textarea placeholder="输入你的答案..." rows="4" class="ans-textarea"></textarea></div><details class="analysis"><summary>📖 解析（点击展开）</summary><p>项目总结应涵盖项目目标的实现情况，关键步骤及其成功或失败的原因，项目过程中遇到的主要问题及其对策，以及从中获得的重要教训。</p></details></div><div class="speech-box"><div class="speech-title">🔊 AI讲师旁白</div><ul><li>Let&#x27;s test your understanding of the key points we&#x27;ve covered recently about project summaries and implementation要点。</li><li>首先，我们来看第一个问题。</li><li>在项目的规划阶段，下列哪两个选项对于项目的成功实施至关重要？请仔细阅读每个选项，选择两个最关键的因素。</li><li>现在，请尝试回答。如果是多个选项，请先确认这两个选项对于我们项目的成功实施是至关重要的。</li><li>接下来，我们来看第二个问题。</li><li>请简要描述项目总结中应包含的主要内容。注意，总结中应该包含项目成果、关键里程碑、团队合作和可能遇到的挑战等等。</li></ul></div></div></div>
+
+</div>
+
+<footer>
+  由 <strong>OpenMAIC</strong> AI 课堂生成 · 通过 <strong>OpenClaw</strong> 助手部署<br>
+  Classroom ID: 9ZdS65dD2W · 完整交互版本运行于 http://localhost:3000/classroom/9ZdS65dD2W
+</footer>
+
+</body>
+</html>
